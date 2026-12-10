@@ -1,0 +1,127 @@
+# tool-group-toggles
+
+[English](README.md) | **简体中文**
+
+一个**标准 Hermes Desktop 插件包**（统一包，`kind: standalone`），在输入框的**顶部横幅位**
+（`composer.top`）放一排工具组开关——位置就在输入框正上方、输入卡片内部。
+
+插件通过 `GET /api/mcp/servers` **自动发现全部已配置 MCP server**，把每个显示成一个开关药丸。
+行末有个 **⚙ 齿轮按钮**，点开一个选择面板，可以勾选哪些组要显示。选择结果存在 `localStorage`，
+重启后仍然有效。首次安装时全部显示。
+
+**不硬编码任何分组列表**——把这个包直接分享出去，对方用自己机器上的 MCP 配置就能工作。
+
+它复用了应用自带的 `Switch` 样式，所以这些药丸和原本住在 core 源码里的那一行长得一模一样。
+每个药丸的开关状态，走的也是 core 用的同一个门：
+
+```
+GET /api/mcp/servers                  → 列出已配置的 mcp server
+PUT /api/mcp/servers/<name>/enabled   → 切换某个 server 的 enabled
+```
+
+后端拒绝写入时（例如被别的插件注入的 server，比如 `rea`），会优雅降级：开关先乐观翻转，
+然后回滚并刷新——和原 core 组件的行为完全一致。
+
+## 为什么做成标准包
+
+这行东西最初是直接改 core 源码（`apps/desktop/src/.../tool-group-toggles.tsx`），
+而 `hermes update` 每次都会把它覆盖掉。改成 `desktop-plugins/` 下的磁盘插件后能活下来，
+但那时还只是个松散的独立 `plugin.js`。现在这个形态——**带 manifest 的标准包 + 一个 `desktop/` 半边**——
+让它成为一等插件：
+
+- `plugin.yaml` 清单（`kind: standalone`，纯桌面，**没有 Python 半边**，没有后端工具）
+- Electron 的 reconcile 会把 `plugins/tool-group-toggles/desktop/` 物化到
+  `desktop-plugins/tool-group-toggles/`（并打上 `.hermes-package.json` 标记，在 Plugins 页面上
+  与 agent 那行配对）
+- 它住在 Hermes home 的磁盘上，所以 `hermes update` 永远碰不到它
+
+## 功能
+
+- **自动发现** —— 不硬编码列表：你配了哪些 MCP server，就显示哪些
+- **逐组开关** —— 直接在行内切换每个 server 的 on/off（乐观更新 + 失败回滚）
+- **自选显示** —— ⚙ 齿轮按钮打开勾选面板，把不需要的组从行里去掉
+- **选择持久化** —— 勾选结果存在 `localStorage`，重启后保留
+- **零配置安装** —— clone 下来重启即可，没有构建步骤、没有 Python、没有配置文件要改
+
+## 环境要求
+
+| 依赖 | 为什么需要 |
+|---|---|
+| Hermes Desktop ≥ 0.19 | 需要 `composer.top` 贡献位 + `@hermes/plugin-sdk` |
+| 一个在跑的 Hermes gateway | 数据来自 `GET /api/mcp/servers`；gateway 停了这一行会自动隐藏 |
+| 至少配置了一个 MCP server | 没有 server 就没有药丸（优雅的空状态，不是报错） |
+
+## 目录结构
+
+```
+plugins/tool-group-toggles/
+├── plugin.yaml        # 标准清单
+├── README.md          # 英文说明
+├── README.zh-CN.md    # 中文说明（本文件）
+├── LICENSE
+└── desktop/
+    └── plugin.js      # 渲染半边（composer.top 贡献）
+```
+
+## 选择是怎么保存的
+
+插件在首次加载时自动发现所有 MCP server。想决定哪些出现在开关行里：
+
+1. 点药丸行末的 **⚙ 齿轮**
+2. 面板展开，列出**全部可用 server**，每个带一个勾选框
+3. 勾选/取消勾选，控制哪些组出现在主行里
+4. 选择**自动保存**到 `localStorage`（键名：`hermes.tool-group-toggles.visible`）
+
+全新安装时默认全部显示。如果某个 server 后来从 MCP 配置里被删掉了，它会在下次加载时被静默过滤掉。
+
+## 安装（从 GitHub）
+
+```bash
+# 直接克隆到插件目录
+cd "$HERMES_HOME/plugins"   # Windows: %APPDATA%\hermes\plugins
+git clone https://github.com/jy02882663/tool-group-toggles.git
+```
+
+或者手动复制：把 `tool-group-toggles/` 放到 `$HERMES_HOME/plugins/` 下面。
+
+**不需要改任何代码**——目标机器的 MCP server 会在下次启动应用时自动被发现出来。
+装完重启 Hermes 让插件加载。
+
+## 启用 / 停用
+
+渲染半边在应用启动 / 桌面插件重扫时加载。想把整行关掉又不想删包，
+可以在 Plugins / Capabilities 页面把这个包停掉
+（或者删掉物化出来的 `desktop-plugins/tool-group-toggles/` 目录 + 这个包目录）。
+
+> 注意：只有输入框的**语音 / 唤醒词**控件没法做成插件（音频管线在 Electron 主进程里，
+> 没有暴露贡献位）。这一行和那两件事没关系。
+
+## 排障
+
+| 现象 | 原因 | 怎么修 |
+|---|---|---|
+| 整行看不见 | 没配 MCP server，或者 gateway 没跑 | 在 `config.yaml` 的 `mcp_servers` 里至少加一个，重启 gateway |
+| 行在，但药丸状态不对 | 那个 server 是别的插件注入的、不可写；开关翻过去会回弹 | 属于预期行为——开关会弹回来并刷新。要永久关掉它，请停掉注入它的那个插件 |
+| 选择面板里少了几个组 | 那些 server 在保存选择之后从 MCP 配置里被删了 | 重新打开 ⚙ 面板；失效条目会在下次加载时自动过滤 |
+| 装完插件不加载 | 路径不对，或者应用没重启 | 确认目录在 `$HERMES_HOME/plugins/tool-group-toggles/`，然后重启 Hermes。到 `~/.hermes/logs/desktop.log` 看 `runtime load failed` |
+| 界面文案是中文 | 这个插件自带的文案目前只做了中文 | 见下方「界面语言」 |
+
+## 界面语言
+
+插件界面里的三处文案（齿轮按钮的 tooltip、选择面板标题、关闭按钮）**目前是硬编码中文**。
+桌面端本身有 i18n 机制（`@hermes/plugin-sdk` 导出 `useI18n`，语言包注册表可解析），
+把这三处改成跟随应用语言是可以做的——但这需要引入语言包文件，属于功能改动而不是文档改动，
+所以当前版本没有做。
+
+## 卸载
+
+```bash
+rm -rf "$HERMES_HOME/plugins/tool-group-toggles"
+rm -rf "$HERMES_HOME/desktop-plugins/tool-group-toggles"   # 物化出来的那份
+```
+
+然后重启 Hermes。`localStorage` 里的那条记录（`hermes.tool-group-toggles.visible`）留着也不影响。
+
+## 许可
+
+MIT，见 [LICENSE](LICENSE)。

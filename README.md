@@ -1,5 +1,7 @@
 # tool-group-toggles
 
+**English** | [简体中文](README.zh-CN.md)
+
 A **standard Hermes Desktop plugin** (unified package, `kind: standalone`) that puts a row of
 tool-group switches in the composer's **top banner slot** — directly above the input box,
 inside the composer card.
@@ -57,7 +59,8 @@ with a `desktop/` half — makes it a first-class plugin:
 ```
 plugins/tool-group-toggles/
 ├── plugin.yaml        # standard manifest
-├── README.md
+├── README.md          # English
+├── README.zh-CN.md    # 简体中文
 ├── LICENSE
 └── desktop/
     └── plugin.js      # renderer half (the composer.top contribution)
@@ -107,6 +110,14 @@ deleting it, disable the package on the Plugins/Capabilities page (or remove the
 | Row visible but pills show wrong state | A plugin-injected server (e.g. `rea`) is write-protected; the switch reverts after flip | Expected behaviour — the switch bounces back and refreshes. To permanently disable it, disable the owning plugin instead |
 | Some groups missing from the picker | That server was removed from your MCP config since the selection was saved | Re-open the ⚙ panel; stale entries are auto-filtered on next load |
 | Plugin doesn't load after install | Wrong path, or app wasn't restarted | Confirm the folder is at `$HERMES_HOME/plugins/tool-group-toggles/`, then restart Hermes. Check `~/.hermes/logs/desktop.log` for `runtime load failed` |
+
+## Interface language
+
+The three in-app strings this plugin owns — the gear button's tooltip, the picker's heading and
+its close button — are **currently hardcoded in Chinese**. Hermes Desktop has an i18n mechanism
+(`useI18n` is exported from `@hermes/plugin-sdk`, and the language-pack registry resolves it),
+so following the app's language is doable; it needs a language-pack file, which is a feature
+change rather than a documentation one, so this version does not do it.
 
 ## Uninstall
 

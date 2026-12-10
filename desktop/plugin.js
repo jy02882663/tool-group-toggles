@@ -1,5 +1,5 @@
 /**
- * tool-group-toggles v1.0.1 — 标准桌面插件（unified package 的 desktop 半边）
+ * tool-group-toggles v1.0.2 — 标准桌面插件（unified package 的 desktop 半边）
  * 输入框上方工具组开关行，自动发现全部 MCP server，可勾选显隐。
  * ─────────────────────────────────────────────────────────────────────────
  * 形态: 标准包 $HERMES_HOME/plugins/tool-group-toggles/

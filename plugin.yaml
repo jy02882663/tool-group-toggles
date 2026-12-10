@@ -1,7 +1,12 @@
 name: tool-group-toggles
-label: 工具组开关行
-version: "1.0.1"
-description: "Auto-discovering tool-group switch row in the composer's top banner slot. Finds all configured MCP servers, lets the user pick which to display via a gear-button picker, persists the selection. Pure desktop renderer package — no Python half, no backend tools."
+label: 工具组开关行 / Tool group toggles
+version: "1.0.2"
+description: >-
+  Auto-discovering tool-group switch row in the composer's top banner slot. Finds all configured
+  MCP servers, lets the user pick which to display via a gear-button picker, persists the
+  selection. Pure desktop renderer package — no Python half, no backend tools.
+  输入框上方的工具组开关行：自动发现全部已配置 MCP server，可逐组开关、可勾选显隐，选择持久化。
+  纯桌面渲染包，无 Python 半边、无后端工具。
 author: jy02882663
 homepage: https://github.com/jy02882663/tool-group-toggles
 manifest_version: 1
