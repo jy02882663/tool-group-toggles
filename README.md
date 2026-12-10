@@ -107,6 +107,20 @@ This is the only method that records **provenance**: Hermes writes the source UR
 installed revision into `plugins/.install-metadata.json`, so `hermes plugins check-updates`
 and `hermes plugins update` work on it later.
 
+Two lines of output are expected and are **not** errors:
+
+```
+Warning: custom (unreviewed) source — not from the Hermes catalog.
+✓ Plugin tool-group-toggles enabled.
+```
+
+The first line appears because this repository is not in the official Hermes plugin catalog —
+it is a third-party source, and Hermes says so. The catalog is only reachable to
+`NousResearch`; a self-published repo always shows that warning.
+
+After installing, restart the **desktop app** so Electron reconciles the package and
+materializes the desktop half into `desktop-plugins/tool-group-toggles/`.
+
 ### B. The Plugins page in Hermes Desktop
 
 Open the Plugins page, put `jy02882663/tool-group-toggles` (or the full Git URL) into the

@@ -101,6 +101,19 @@ hermes plugins install https://github.com/jy02882663/tool-group-toggles.git
 **只有 A 会记录来源**：Hermes 把源 URL 和装上的 revision 写进 `plugins/.install-metadata.json`，
 以后 `hermes plugins check-updates` 和 `hermes plugins update` 才能管它。
 
+输出里这两行是**预期**的，不是报错：
+
+```
+Warning: custom (unreviewed) source — not from the Hermes catalog.
+✓ Plugin tool-group-toggles enabled.
+```
+
+第一行是因为这个仓库不在 Hermes 官方插件目录里——它属于第三方来源，Hermes 如实说明。
+官方目录只有 NousResearch 能进，自己发布的仓库一定会看到这句。
+
+装完之后重启**桌面端应用**，让 Electron 做 reconcile、把 desktop 半边物化到
+`desktop-plugins/tool-group-toggles/`。
+
 ### B. 桌面端的 Plugins 页面
 
 打开 Plugins 页，把 `jy02882663/tool-group-toggles`（或完整 Git URL）填进仓库栏，安装。
