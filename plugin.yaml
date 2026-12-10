@@ -1,0 +1,14 @@
+name: tool-group-toggles
+label: 工具组开关行
+version: "1.0.1"
+description: "Auto-discovering tool-group switch row in the composer's top banner slot. Finds all configured MCP servers, lets the user pick which to display via a gear-button picker, persists the selection. Pure desktop renderer package — no Python half, no backend tools."
+author: jy02882663
+homepage: https://github.com/jy02882663/tool-group-toggles
+manifest_version: 1
+kind: standalone
+requires_hermes: ">=0.19"
+platforms: []
+provides_tools: []
+provides_hooks: []
+provides_middleware: []
+requires_env: []
