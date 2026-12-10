@@ -1,6 +1,6 @@
 name: tool-group-toggles
 label: 工具组开关行 / Tool group toggles
-version: "1.0.2"
+version: "1.0.3"
 description: >-
   Auto-discovering tool-group switch row in the composer's top banner slot. Finds all configured
   MCP servers, lets the user pick which to display via a gear-button picker, persists the

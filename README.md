@@ -175,14 +175,29 @@ deleting it, disable the package on the Plugins/Capabilities page (or remove the
 | Plugin doesn't load after install | Wrong path, or app wasn't restarted | Confirm the folder is at `$HERMES_HOME/plugins/tool-group-toggles/`, then restart Hermes. Check `~/.hermes/logs/desktop.log` for `runtime load failed` |
 | Installed but the row is still missing | Portable packages install **disabled** | `hermes plugins enable tool-group-toggles` (or reinstall with `--enable`) |
 | `check-updates` doesn't mention it | It was cloned by hand, so there is no provenance row | `hermes plugins adopt tool-group-toggles` |
+| Interface text is in the wrong language | The app language is not one this plugin registers (only `en` / `zh` / `zh-hant`) | Other languages fall back to English automatically; to add one, add an entry to `MESSAGES` in `desktop/plugin.js` |
 
 ## Interface language
 
-The three in-app strings this plugin owns — the gear button's tooltip, the picker's heading and
-its close button — are **currently hardcoded in Chinese**. Hermes Desktop has an i18n mechanism
-(`useI18n` is exported from `@hermes/plugin-sdk`, and the language-pack registry resolves it),
-so following the app's language is doable; it needs a language-pack file, which is a feature
-change rather than a documentation one, so this version does not do it.
+The plugin ships **its own locale bundles** and follows the app's language
+(`display.language`). A plugin never changes the app's language — it only answers in the one
+the user picked.
+
+| App language | Gear tooltip | Picker heading | On / off |
+|---|---|---|---|
+| `en` | Manage the tool groups shown | Choose the tool groups to show | on / off |
+| `zh` | 管理显示的工具组 | 勾选要显示的工具组 | 开 / 关 |
+| `zh-hant` | 管理顯示的工具組 | 勾選要顯示的工具組 | 開 / 關 |
+
+Any other app language falls back to this plugin's `en` bundle, so the row stays readable
+everywhere. The plugin's display name follows the same rule.
+
+The strings live in the `MESSAGES` object **inside `desktop/plugin.js`** — they have to be
+inlined, because the blob loader only resolves `@hermes/plugin-sdk`, `react` and
+`react/jsx-runtime`; a separate locale file would not load.
+
+Resolution order (Hermes' own, `apps/desktop/src/i18n/plugin-i18n.ts`): the app's active locale
+→ this plugin's `en` bundle → the key itself.
 
 ## Uninstall
 

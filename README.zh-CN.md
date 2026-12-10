@@ -164,14 +164,28 @@ git clone https://github.com/jy02882663/tool-group-toggles.git
 | 装完插件不加载 | 路径不对，或者应用没重启 | 确认目录在 `$HERMES_HOME/plugins/tool-group-toggles/`，然后重启 Hermes。到 `~/.hermes/logs/desktop.log` 看 `runtime load failed` |
 | 装完了但那行还是不出来 | 便携包默认装成**禁用**状态 | `hermes plugins enable tool-group-toggles`（或重装时加 `--enable`） |
 | `check-updates` 里看不到它 | 手动 clone 的，没有来源记录 | `hermes plugins adopt tool-group-toggles` |
-| 界面文案是中文 | 这个插件自带的文案目前只做了中文 | 见下方「界面语言」 |
+| 界面文案语言不对 | 应用语言不在本插件登记的语种里（只登记了 en / zh / zh-hant） | 其它语言会自动回落到英文；若要补语种，在 `desktop/plugin.js` 的 `MESSAGES` 里加一项 |
 
 ## 界面语言
 
-插件界面里的三处文案（齿轮按钮的 tooltip、选择面板标题、关闭按钮）**目前是硬编码中文**。
-桌面端本身有 i18n 机制（`@hermes/plugin-sdk` 导出 `useI18n`，语言包注册表可解析），
-把这三处改成跟随应用语言是可以做的——但这需要引入语言包文件，属于功能改动而不是文档改动，
-所以当前版本没有做。
+插件自带**语言包**，跟随应用的语言（`display.language`）显示。
+插件不会反过来改应用的语言——它只是用用户选的那一种回答。
+
+| 应用语言 | 齿轮 tooltip | 选择面板标题 | 开 / 关 |
+|---|---|---|---|
+| `en` | Manage the tool groups shown | Choose the tool groups to show | on / off |
+| `zh` | 管理显示的工具组 | 勾选要显示的工具组 | 开 / 关 |
+| `zh-hant` | 管理顯示的工具組 | 勾選要顯示的工具組 | 開 / 關 |
+
+其他语言一律回落到本插件的 `en` 语言包，所以任何语言下这行都读得懂。
+插件的显示名也遵循同一规则。
+
+这些文案放在 `desktop/plugin.js` 里的 `MESSAGES` 对象中——**必须内联**，
+因为 blob 加载器只解析 `@hermes/plugin-sdk`、`react`、`react/jsx-runtime`，
+独立的语言文件不会被加载。
+
+解析顺序（Hermes 自己的规则，见 `apps/desktop/src/i18n/plugin-i18n.ts`）：
+当前语言 → 本插件的 `en` 语言包 → 键名本身。
 
 ## 卸载
 

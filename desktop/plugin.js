@@ -1,5 +1,5 @@
 /**
- * tool-group-toggles v1.0.2 — 标准桌面插件（unified package 的 desktop 半边）
+ * tool-group-toggles v1.0.3 — 标准桌面插件（unified package 的 desktop 半边）
  * 输入框上方工具组开关行，自动发现全部 MCP server，可勾选显隐。
  * ─────────────────────────────────────────────────────────────────────────
  * 形态: 标准包 $HERMES_HOME/plugins/tool-group-toggles/
@@ -15,17 +15,50 @@
  *       选择持久化到 localStorage（键 hermes.tool-group-toggles.visible），
  *       首次安装默认全选。
  *
- * 平台限制: blob 加载只认 @hermes/plugin-sdk / react / react/jsx-runtime，
- *       不能拆出独立配置文件。
+ * 文案: 走插件自己的语言包（ctx.i18n.register + usePluginI18n），
+ *       按应用当前语言解析；没登记的语言回落到本包的 en。
+ *       ⚠️ 语言包必须**内联在这份文件里** ——
+ *          blob 加载只认 @hermes/plugin-sdk / react / react/jsx-runtime，
+ *          不能拆出独立配置文件。
  */
 
-import { COMPOSER_AREAS, Switch, cn } from '@hermes/plugin-sdk'
+import { COMPOSER_AREAS, Switch, cn, usePluginI18n } from '@hermes/plugin-sdk'
 import { useEffect, useState } from 'react'
 import { jsx } from 'react/jsx-runtime'
 
 const STORAGE_KEY = 'hermes.tool-group-toggles.visible'
+const PLUGIN_ID = 'tool-group-toggles'
+
+// ── 语言包 ───────────────────────────────────────────────────────────
+//   locale id 与桌面端一致（apps/desktop/src/i18n/types.ts 的 BundledLocale）：
+//   'en' | 'zh' | 'zh-hant' | 'ja' | 'ar' | 'ru' | 'fr' | 'de' | 'es'
+//   只登记确有把握的语种；其余语言由运行时回落到 en。
+//   解析顺序（桌面端 plugin-i18n.ts）：当前语言 → 本包的 en → 键名本身。
+const MESSAGES = {
+  en: {
+    plugin: { name: 'Tool group toggles' },
+    gear: { manage: 'Manage the tool groups shown', close: 'Close' },
+    picker: { heading: 'Choose the tool groups to show' },
+    state: { on: 'on', off: 'off' }
+  },
+  zh: {
+    plugin: { name: '工具组开关行' },
+    gear: { manage: '管理显示的工具组', close: '关闭' },
+    picker: { heading: '勾选要显示的工具组' },
+    state: { on: '开', off: '关' }
+  },
+  'zh-hant': {
+    plugin: { name: '工具組開關列' },
+    gear: { manage: '管理顯示的工具組', close: '關閉' },
+    picker: { heading: '勾選要顯示的工具組' },
+    state: { on: '開', off: '關' }
+  }
+}
 
 // ── API ────────────────────────────────────────────────────────────
+// 插件自己的模块级翻译器: register 之后才有, 之前 name 退回双语兜底串
+let pluginI18n = null
+
 function hermesApi(request) {
   const api = typeof window !== 'undefined' && window.hermesDesktop && window.hermesDesktop.api
   if (!api) throw new Error('window.hermesDesktop.api unavailable')
@@ -46,6 +79,7 @@ function setMcpServerEnabled(name, enabled) {
 
 // ── 组件 ───────────────────────────────────────────────────────────
 function ToolGroupToggles() {
+  const t = usePluginI18n(PLUGIN_ID)
   const [allServers, setAllServers] = useState(null)
   const [visible, setVisible] = useState(null)
   const [pickerOpen, setPickerOpen] = useState(false)
@@ -126,7 +160,7 @@ function ToolGroupToggles() {
                         ? 'border-primary/60 bg-primary/15 text-foreground'
                         : 'border-border/40 bg-muted/20 text-muted-foreground'
                     ),
-                    title: s.name + ': ' + (s.enabled ? 'on' : 'off'),
+                    title: s.name + ': ' + (s.enabled ? t('state.on') : t('state.off')),
                     children: [
                       jsx('span', { className: 'select-none', children: s.name }),
                       jsx(Switch, {
@@ -146,7 +180,7 @@ function ToolGroupToggles() {
                   onClick: () => setPickerOpen((p) => !p),
                   className:
                     'ml-auto flex h-5 w-5 items-center justify-center rounded text-[10px] text-muted-foreground hover:text-foreground hover:bg-muted/40 transition-colors select-none',
-                  title: pickerOpen ? '关闭' : '管理显示的工具组',
+                  title: pickerOpen ? t('gear.close') : t('gear.manage'),
                   children: pickerOpen ? '✕' : '⚙'
                 }
               )
@@ -162,7 +196,7 @@ function ToolGroupToggles() {
                 children: [
                   jsx('div', {
                     className: 'text-[10px] text-muted-foreground mb-1 select-none',
-                    children: '勾选要显示的工具组'
+                    children: t('picker.heading')
                   }),
                   ...allServers.map((s) =>
                     jsx(
@@ -196,9 +230,15 @@ function ToolGroupToggles() {
 }
 
 export default {
-  id: 'tool-group-toggles',
-  name: '工具组开关行（composer 输入框上方）',
+  id: PLUGIN_ID,
+  // 显示名跟随应用语言: register 之后读得到就本地化, 读不到退回双语兜底
+  get name() {
+    return pluginI18n ? pluginI18n.t('plugin.name') : '工具组开关行 / Tool group toggles'
+  },
   register: function (ctx) {
+    // 登记本插件自己的语言包 —— 随插件加载/卸载自动托管，不用自己管 disposer
+    pluginI18n = ctx.i18n
+    ctx.i18n.register(MESSAGES)
     ctx.register({
       id: 'tool-group-toggles-row',
       area: COMPOSER_AREAS.top,
