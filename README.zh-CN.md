@@ -74,17 +74,62 @@ plugins/tool-group-toggles/
 
 全新安装时默认全部显示。如果某个 server 后来从 MCP 配置里被删掉了，它会在下次加载时被静默过滤掉。
 
-## 安装（从 GitHub）
+## 安装
+
+一共有四种方式。**一般用 A**；其余三种是为 A 覆盖不到的情况准备的。
+
+### A. 一条命令（推荐）
 
 ```bash
-# 直接克隆到插件目录
-cd "$HERMES_HOME/plugins"   # Windows: %APPDATA%\hermes\plugins
-git clone https://github.com/jy02882663/tool-group-toggles.git
+hermes plugins install jy02882663/tool-group-toggles
 ```
 
-或者手动复制：把 `tool-group-toggles/` 放到 `$HERMES_HOME/plugins/` 下面。
+这个位置参数也接受完整 Git URL，所以下面这条等价：
 
-**不需要改任何代码**——目标机器的 MCP server 会在下次启动应用时自动被发现出来。
+```bash
+hermes plugins install https://github.com/jy02882663/tool-group-toggles.git
+```
+
+常用参数：
+
+| 参数 | 作用 |
+|---|---|
+| `--enable` | 装完直接启用。便携包默认装成**禁用**状态，不加这个还得再跑 `hermes plugins enable tool-group-toggles` |
+| `--yes-deps` | 自己回答依赖确认。在非交互环境（CI、容器入口）里必须加，否则安装会被直接拒绝 |
+| `--ref <40位sha>` | 钉死某个提交，而不是用分支头 |
+
+**只有 A 会记录来源**：Hermes 把源 URL 和装上的 revision 写进 `plugins/.install-metadata.json`，
+以后 `hermes plugins check-updates` 和 `hermes plugins update` 才能管它。
+
+### B. 桌面端的 Plugins 页面
+
+打开 Plugins 页，把 `jy02882663/tool-group-toggles`（或完整 Git URL）填进仓库栏，安装。
+统一包自带 desktop 半边，应用会在同一次安装里把它复制到 `desktop-plugins/tool-group-toggles/`。
+
+### C. 自己 clone，再收编
+
+想自己掌控这份 checkout、但又想要更新追踪时用这个：
+
+```bash
+git clone https://github.com/jy02882663/tool-group-toggles.git "$HERMES_HOME/plugins/tool-group-toggles"
+hermes plugins adopt tool-group-toggles
+```
+
+`adopt` 会读这个 clone 的 git origin、写入来源记录，把它变成受追踪的 git 安装——
+最终状态和方式 A 完全一样。
+
+### D. 只 clone 或复制文件夹，不做别的
+
+```bash
+cd "$HERMES_HOME/plugins"   # Windows: %APPDATA%\hermes\plugins
+git clone https://github.com/jy02882663/tool-group-toggles.git
+# 或者：把 tool-group-toggles/ 整个文件夹手动拷到这里
+```
+
+能跑，但它是**不受追踪**的：没有来源记录，`check-updates` 和 `update` 都不会管它。
+想修就补一句 `hermes plugins adopt tool-group-toggles`。
+
+四种方式都**不需要改任何代码**——目标机器的 MCP server 会在下次启动应用时自动被发现出来。
 装完重启 Hermes 让插件加载。
 
 ## 启用 / 停用
@@ -104,6 +149,8 @@ git clone https://github.com/jy02882663/tool-group-toggles.git
 | 行在，但药丸状态不对 | 那个 server 是别的插件注入的、不可写；开关翻过去会回弹 | 属于预期行为——开关会弹回来并刷新。要永久关掉它，请停掉注入它的那个插件 |
 | 选择面板里少了几个组 | 那些 server 在保存选择之后从 MCP 配置里被删了 | 重新打开 ⚙ 面板；失效条目会在下次加载时自动过滤 |
 | 装完插件不加载 | 路径不对，或者应用没重启 | 确认目录在 `$HERMES_HOME/plugins/tool-group-toggles/`，然后重启 Hermes。到 `~/.hermes/logs/desktop.log` 看 `runtime load failed` |
+| 装完了但那行还是不出来 | 便携包默认装成**禁用**状态 | `hermes plugins enable tool-group-toggles`（或重装时加 `--enable`） |
+| `check-updates` 里看不到它 | 手动 clone 的，没有来源记录 | `hermes plugins adopt tool-group-toggles` |
 | 界面文案是中文 | 这个插件自带的文案目前只做了中文 | 见下方「界面语言」 |
 
 ## 界面语言

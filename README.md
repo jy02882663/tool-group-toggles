@@ -79,18 +79,67 @@ switches:
 On a fresh install, all discovered groups are shown by default. If a server is later removed
 from the MCP config, its entry is silently filtered out on next load.
 
-## Sharing / Installing from GitHub
+## Installing
+
+There are four ways in. **A is the one to use**; the others exist for the cases it does not cover.
+
+### A. One command (recommended)
 
 ```bash
-# Clone directly into your plugins directory
-cd "$HERMES_HOME/plugins"   # Windows: %APPDATA%\hermes\plugins
-git clone https://github.com/jy02882663/tool-group-toggles.git
+hermes plugins install jy02882663/tool-group-toggles
 ```
 
-Or copy the folder: place `tool-group-toggles/` under `$HERMES_HOME/plugins/`.
+The identifier accepts a Git URL too, so this is equivalent:
 
-No code changes needed — the target's MCP servers are auto-discovered on next app start.
-Restart Hermes for the plugin to load.
+```bash
+hermes plugins install https://github.com/jy02882663/tool-group-toggles.git
+```
+
+Useful flags:
+
+| Flag | Why |
+|---|---|
+| `--enable` | Install **and** enable. Portable packages install disabled by default, so without it you also need `hermes plugins enable tool-group-toggles` |
+| `--yes-deps` | Answer the dependency-consent question yourself. Required in non-interactive places (CI, container entrypoints) or the install is refused |
+| `--ref <40-hex-sha>` | Pin an exact commit instead of the branch head |
+
+This is the only method that records **provenance**: Hermes writes the source URL and the
+installed revision into `plugins/.install-metadata.json`, so `hermes plugins check-updates`
+and `hermes plugins update` work on it later.
+
+### B. The Plugins page in Hermes Desktop
+
+Open the Plugins page, put `jy02882663/tool-group-toggles` (or the full Git URL) into the
+repository field, and install. A unified package carries its own desktop half, so the app
+copies that half into `desktop-plugins/tool-group-toggles/` as part of the same install.
+
+### C. Clone it yourself, then adopt it
+
+Use this when you want to keep the checkout under your own control but still get update
+tracking:
+
+```bash
+git clone https://github.com/jy02882663/tool-group-toggles.git "$HERMES_HOME/plugins/tool-group-toggles"
+hermes plugins adopt tool-group-toggles
+```
+
+`adopt` reads the clone's git origin, writes the provenance row, and turns it into a
+tracked git install — the same end state as method A.
+
+### D. Clone or copy the folder, nothing else
+
+```bash
+cd "$HERMES_HOME/plugins"   # Windows: %APPDATA%\hermes\plugins
+git clone https://github.com/jy02882663/tool-group-toggles.git
+# or: copy the tool-group-toggles/ folder here by hand
+```
+
+It works, but it is **untracked**: there is no provenance row, so `check-updates` and
+`update` will not touch it. Run `hermes plugins adopt tool-group-toggles` afterwards to
+fix that.
+
+No code changes are needed in any of these — the target's MCP servers are auto-discovered
+on the next app start. Restart Hermes for the plugin to load.
 
 ## Enable / disable
 
@@ -110,6 +159,8 @@ deleting it, disable the package on the Plugins/Capabilities page (or remove the
 | Row visible but pills show wrong state | A plugin-injected server (e.g. `rea`) is write-protected; the switch reverts after flip | Expected behaviour — the switch bounces back and refreshes. To permanently disable it, disable the owning plugin instead |
 | Some groups missing from the picker | That server was removed from your MCP config since the selection was saved | Re-open the ⚙ panel; stale entries are auto-filtered on next load |
 | Plugin doesn't load after install | Wrong path, or app wasn't restarted | Confirm the folder is at `$HERMES_HOME/plugins/tool-group-toggles/`, then restart Hermes. Check `~/.hermes/logs/desktop.log` for `runtime load failed` |
+| Installed but the row is still missing | Portable packages install **disabled** | `hermes plugins enable tool-group-toggles` (or reinstall with `--enable`) |
+| `check-updates` doesn't mention it | It was cloned by hand, so there is no provenance row | `hermes plugins adopt tool-group-toggles` |
 
 ## Interface language
 
